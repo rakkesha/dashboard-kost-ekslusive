@@ -148,7 +148,7 @@ with tab1:
         
     st.markdown("<hr style='margin-top: 5px; margin-bottom: 25px; border-color: #334155;'>", unsafe_allow_html=True)
     
-    # REVISI GAMBAR 1: Layout Pie Chart, Title Internal, Legenda di Bawah
+# REVISI GAMBAR 1: Layout Pie Chart, Title Internal, Legenda di Bawah
     col1, col2 = st.columns(2)
     with col1:
         if 'Domisili' in df_filtered.columns:
@@ -157,9 +157,10 @@ with tab1:
             fig_domisili = px.pie(dom_c, names='Domisili', values='Jumlah', 
                                   title="<b>Domisili Responden</b>", hole=0.5, 
                                   color_discrete_sequence=px.colors.qualitative.Prism)
-            fig_domisili.update_layout(title_x=0.5, height=400, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
-                                       margin=dict(t=50, b=20, l=10, r=10),
-                                       legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
+            fig_domisili.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
+                                       margin=dict(t=50, b=100, l=10, r=10),
+                                       legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
             st.plotly_chart(fig_domisili, use_container_width=True)
         
     with col2:
@@ -169,9 +170,10 @@ with tab1:
             fig_pengeluaran = px.pie(peng_c, names='Pengeluaran', values='Jumlah', 
                                      title="<b>Rentang Pengeluaran Responden</b>", hole=0.5, 
                                      color_discrete_sequence=px.colors.qualitative.Pastel)
-            fig_pengeluaran.update_layout(title_x=0.5, height=400, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
-                                          margin=dict(t=50, b=20, l=10, r=10),
-                                          legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
+            fig_pengeluaran.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
+                                          margin=dict(t=50, b=100, l=10, r=10),
+                                          legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
             st.plotly_chart(fig_pengeluaran, use_container_width=True)
 
     col3, col4 = st.columns(2)
@@ -182,9 +184,10 @@ with tab1:
             fig_j = px.pie(jenjang_c, names='Jenjang', values='Jumlah', 
                            title="<b>Sebaran Jenjang Pendidikan</b>", hole=0.5, 
                            color_discrete_sequence=px.colors.qualitative.Set3)
-            fig_j.update_layout(title_x=0.5, height=400, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
-                                margin=dict(t=50, b=20, l=10, r=10),
-                                legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
+            fig_j.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
+                                margin=dict(t=50, b=100, l=10, r=10),
+                                legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
             st.plotly_chart(fig_j, use_container_width=True)
     with col4:
         if 'Semester' in df_filtered.columns:
@@ -193,9 +196,10 @@ with tab1:
             fig_s = px.pie(sem_c, names='Semester', values='Jumlah', 
                            title="<b>Sebaran Semester Mahasiswa</b>", hole=0.5, 
                            color_discrete_sequence=px.colors.qualitative.Safe)
-            fig_s.update_layout(title_x=0.5, height=400, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
-                                margin=dict(t=50, b=20, l=10, r=10),
-                                legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            # REVISI: Khusus Semester margin bawahnya dibikin ekstra lebar (b=120) karena itemnya sangat banyak
+            fig_s.update_layout(title_x=0.5, height=470, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
+                                margin=dict(t=50, b=120, l=10, r=10),
+                                legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="center", x=0.5))
             st.plotly_chart(fig_s, use_container_width=True)
 
     st.markdown("<br>", unsafe_allow_html=True) 
@@ -420,12 +424,16 @@ with tab5:
             syariah_c = df_filtered['Penerimaan_Kawasan_Syariah'].value_counts().reset_index()
             syariah_c.columns = ['Respons', 'Jumlah']
             fig_syariah = px.pie(syariah_c, names='Respons', values='Jumlah', title="<b>Penerimaan Konsep Syariah</b>", hole=0.5, color_discrete_sequence=px.colors.qualitative.Prism)
-            fig_syariah.update_layout(title_x=0.5, height=480, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            fig_syariah.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                                      margin=dict(t=50, b=100, l=10, r=10),
+                                      legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
             st.plotly_chart(fig_syariah, use_container_width=True)
     with col_s2:
         if 'Metode_Bayar_Olahraga' in df_filtered.columns:
             bayar_c = df_filtered['Metode_Bayar_Olahraga'].value_counts().reset_index()
             bayar_c.columns = ['Metode', 'Jumlah']
             fig_bayar = px.pie(bayar_c, names='Metode', values='Jumlah', title="<b>Metode Pembayaran Olahraga</b>", hole=0.5, color_discrete_sequence=px.colors.qualitative.Pastel)
-            fig_bayar.update_layout(title_x=0.5, height=480, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="center", x=0.5))
+            fig_bayar.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                                    margin=dict(t=50, b=100, l=10, r=10),
+                                    legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
             st.plotly_chart(fig_bayar, use_container_width=True)
