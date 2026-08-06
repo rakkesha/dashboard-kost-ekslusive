@@ -41,7 +41,7 @@ def load_data():
     except ValueError:
         df = pd.read_excel(file_name, sheet_name=0)
     
- # MAPPING A (Asli/Utuh)
+    # MAPPING A (Asli/Utuh)
     mapping_metadata = {
         'D3a. Jenjang pendidikan yang sedang ditempuh saat ini': 'Jenjang',
         'D3b. Semester yang sedang dijalani saat ini': 'Semester',
@@ -123,11 +123,9 @@ else:
     df_filtered = df
 
 # 6. MEMBUAT TAB MULTI-HALAMAN
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["👤 Profil & Metadata", "💸 Distribusi Biaya (Boxplot)", "🏢 Analisis Fasilitas (IPA)", "💰 Sensitivitas Harga (PSM)", "⚽ Sport & Lifestyle"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["Profil & Metadata", "Distribusi Biaya (Boxplot)", "Analisis Fasilitas (IPA)", "Sensitivitas Harga (PSM)", "Sport & Lifestyle"])
 
-# ==========================================
-# --- TAB 1: PROFIL & METADATA ---
-# ==========================================
+# TAB 1: PROFIL & METADATA 
 with tab1:
     st.markdown("### Profil Target Responden & Metadata Skala Pemusatan")
     
@@ -141,8 +139,21 @@ with tab1:
             str_peng_mean = f"Rp {mean_peng:,.0f}".replace(',', '.') if pd.notnull(mean_peng) else "Rp 0"
             str_peng_med = f"Rp {med_peng:,.0f}".replace(',', '.') if pd.notnull(med_peng) else "Rp 0"
             st.metric("Rata-rata Pengeluaran Bulanan", str_peng_mean, delta=f"Median: {str_peng_med}", delta_color="off")
+    
     with col_m3:
-        if 'Nominal_Harga_Sewa' in df_filtered.columns:
+        # Menghitung Rata-Rata Sewa HANYA untuk Kos dan Kontrakan
+        if 'Nominal_Harga_Sewa' in df_filtered.columns and 'Tinggal_Saat_Ini' in df_filtered.columns:
+            df_sewa_filtered = df_filtered[df_filtered['Tinggal_Saat_Ini'].isin(['Kos sekitar kampus', 'Kontrakan'])]
+            if not df_sewa_filtered.empty:
+                mean_sewa = df_sewa_filtered['Nominal_Harga_Sewa'].mean()
+                med_sewa = df_sewa_filtered['Nominal_Harga_Sewa'].median()
+                str_sewa_mean = f"Rp {mean_sewa:,.0f}".replace(',', '.') if pd.notnull(mean_sewa) else "Rp 0"
+                str_sewa_med = f"Rp {med_sewa:,.0f}".replace(',', '.') if pd.notnull(med_sewa) else "Rp 0"
+                st.metric("Rata-rata Biaya Kos/Kontrakan", str_sewa_mean, delta=f"Median: {str_sewa_med}", delta_color="off")
+            else:
+                st.metric("Rata-rata Biaya Kos/Kontrakan", "Rp 0", delta="Median: Rp 0", delta_color="off")
+        elif 'Nominal_Harga_Sewa' in df_filtered.columns:
+            # Fallback jika kolom Tinggal_Saat_Ini tidak ada
             mean_sewa = df_filtered['Nominal_Harga_Sewa'].mean()
             med_sewa = df_filtered['Nominal_Harga_Sewa'].median()
             str_sewa_mean = f"Rp {mean_sewa:,.0f}".replace(',', '.') if pd.notnull(mean_sewa) else "Rp 0"
@@ -221,12 +232,10 @@ with tab1:
             fig_ukt.update_traces(textposition='outside')
             st.plotly_chart(fig_ukt, use_container_width=True)
 
-# ==========================================
-# --- TAB 2: DISTRIBUSI BIAYA BOXPLOT ---
-# ==========================================
+# TAB 2: DISTRIBUSI BIAYA BOXPLOT
+
 with tab2:
     st.markdown("### Analisis Penyebaran Biaya & Daya Beli")
-    st.info("💡 Karena data biaya sering tidak simetris, visualisasi Boxplot digunakan untuk melihat nilai Tengah (Median), pemusatan rentang kuartil, dan deteksi anomali/outlier.")
     
     st.markdown("#### 1. Distribusi Biaya Keseluruhan")
     cb1, cb2 = st.columns(2)
@@ -269,14 +278,12 @@ with tab2:
     else:
         st.warning("⚠️ Data 'Jarak Kampus' tidak ditemukan untuk membentuk visualisasi ini.")
 
-# ==========================================
-# --- TAB 3: ANALISIS FASILITAS (IPA QUADRANT) ---
-# ==========================================
+
+# TAB 3: ANALISIS FASILITAS (IPA QUADRANT) 
 with tab3:
     st.markdown("### Importance-Performance Analysis (IPA)")
     st.markdown("Pemetaan tingkat kepentingan dan kepuasan fasilitas dalam 4 kuadran prioritas.")
     
-    # Fungsi pembantu untuk membuat plot IPA agar tidak duplikasi kode
     def create_ipa_plot(df_data, title=""):
         imp_cols = [c for c in df_data.columns if c.startswith('Penting_') and not c.startswith('Penting_Olahraga')]
         sat_cols = [c for c in df_data.columns if c.startswith('Puas_') and not c.startswith('Puas_Olahraga')]
@@ -306,7 +313,12 @@ with tab3:
         fig_ipa.update_layout(height=600, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="Performa Saat Ini (X)", yaxis_title="Tingkat Kepentingan (Y)")
         return fig_ipa
 
-    tab_ipa_all, tab_ipa_kos, tab_ipa_rumah = st.tabs(["Keseluruhan", "POV Kos & Kontrakan", "POV Rumah Keluarga"])
+    tab_ipa_all, tab_ipa_kos, tab_ipa_keluarga, tab_ipa_kontrakan = st.tabs([
+        "Keseluruhan Responden", 
+        "Segmen Mahasiswa Kos", 
+        "Segmen Hunian Keluarga",
+        "Segmen Mahasiswa Mengontrak"
+    ])
     
     with tab_ipa_all:
         fig_all = create_ipa_plot(df_filtered, title="IPA - Keseluruhan Responden")
@@ -338,8 +350,8 @@ with tab3:
 
     with tab_ipa_kos:
         if 'Tinggal_Saat_Ini' in df_filtered.columns:
-            df_kos = df_filtered[df_filtered['Tinggal_Saat_Ini'].isin(['Kos sekitar kampus', 'Kontrakan'])]
-            fig_kos = create_ipa_plot(df_kos, title="IPA - POV Mahasiswa Kos & Kontrakan")
+            df_kos = df_filtered[df_filtered['Tinggal_Saat_Ini'] == 'Kos sekitar kampus']
+            fig_kos = create_ipa_plot(df_kos, title="IPA - Segmen Mahasiswa Kos")
             if fig_kos:
                 st.plotly_chart(fig_kos, use_container_width=True)
             else:
@@ -347,10 +359,10 @@ with tab3:
         else:
             st.warning("⚠️ Kolom 'Tinggal_Saat_Ini' tidak ditemukan untuk memfilter data.")
             
-    with tab_ipa_rumah:
+    with tab_ipa_keluarga:
         if 'Tinggal_Saat_Ini' in df_filtered.columns:
             df_rumah = df_filtered[df_filtered['Tinggal_Saat_Ini'] == 'Rumah Keluarga / Orang Tua']
-            fig_rumah = create_ipa_plot(df_rumah, title="IPA - POV Mahasiswa di Rumah Keluarga")
+            fig_rumah = create_ipa_plot(df_rumah, title="IPA - Segmen Hunian Keluarga")
             if fig_rumah:
                 st.plotly_chart(fig_rumah, use_container_width=True)
             else:
@@ -358,10 +370,20 @@ with tab3:
         else:
             st.warning("⚠️ Kolom 'Tinggal_Saat_Ini' tidak ditemukan untuk memfilter data.")
 
+    with tab_ipa_kontrakan:
+        if 'Tinggal_Saat_Ini' in df_filtered.columns:
+            df_kontrak = df_filtered[df_filtered['Tinggal_Saat_Ini'] == 'Kontrakan']
+            fig_kontrak = create_ipa_plot(df_kontrak, title="IPA - Segmen Mahasiswa Mengontrak")
+            if fig_kontrak:
+                st.plotly_chart(fig_kontrak, use_container_width=True)
+            else:
+                st.info("Data untuk segmen ini tidak mencukupi.")
+        else:
+            st.warning("⚠️ Kolom 'Tinggal_Saat_Ini' tidak ditemukan untuk memfilter data.")
 
-# ==========================================
-# --- TAB 4: SENSITIVITAS HARGA (VAN WESTENDORP PSM) ---
-# ==========================================
+
+
+# TAB 4: SENSITIVITAS HARGA (VAN WESTENDORP PSM) 
 with tab4:
     st.markdown("### Van Westendorp - Price Sensitivity Meter (PSM)")
     if all(col in df_filtered.columns for col in ['Harga_Terlalu_Murah', 'Harga_Murah_Wajar', 'Harga_Mulai_Mahal', 'Harga_Terlalu_Mahal']):
@@ -412,9 +434,8 @@ with tab4:
     else:
         st.warning("⚠️ Variabel Harga (PSM) tidak ditemukan di dataset ini.")
 
-# ==========================================
-# --- TAB 5: SPORT & KOMUNITAS ---
-# ==========================================
+
+# TAB 5: SPORT & KOMUNITAS
 with tab5:
     kunjungan_cols = [c for c in df_filtered.columns if c.startswith('Kunjungan_')]
     if kunjungan_cols:
