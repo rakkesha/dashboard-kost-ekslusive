@@ -46,6 +46,7 @@ def load_data():
         'D3a. Jenjang pendidikan yang sedang ditempuh saat ini': 'Jenjang',
         'D3b. Semester yang sedang dijalani saat ini': 'Semester',
         'D5. Golongan  UKT per semester': 'UKT_Rentang',
+        'M1-1. Di mana kamu tinggal saat ini?': 'Tinggal_Saat_Ini',
         'M2-2. Jarak maksimal dari tempat tinggal ke gerbang kampus yang masih bisa kamu toleransi?': 'Jarak_Toleransi',
         'M1-6. Fasilitas, benefit, dan akses apa saja yang sudah kamu dapatkan di tempat tinggalmu saat ini (termasuk dalam harga sewa)?': 'Fasilitas_Eksisting',
         'M2-8. Proyek ini mengusung konsep Kawasan Syariah (Aturan tamu ketat, pemisahan gender, dilarang membawa lawan jenis ke kamar). Menurutmu, konsep ini adalah:': 'Penerimaan_Kawasan_Syariah',
@@ -67,6 +68,8 @@ def load_data():
             col_map[c] = 'Semester'; assigned_targets.add('Semester')
         elif 'ukt' in c_str and 'UKT_Rentang' not in assigned_targets: 
             col_map[c] = 'UKT_Rentang'; assigned_targets.add('UKT_Rentang')
+        elif 'tinggal' in c_str and 'saat ini' in c_str and 'fasilitas' not in c_str and 'Tinggal_Saat_Ini' not in assigned_targets:
+            col_map[c] = 'Tinggal_Saat_Ini'; assigned_targets.add('Tinggal_Saat_Ini')
         elif 'jarak' in c_str and 'Jarak_Toleransi' not in assigned_targets: 
             col_map[c] = 'Jarak_Toleransi'; assigned_targets.add('Jarak_Toleransi')
         elif 'fasilitas' in c_str and ('saat ini' in c_str or 'eksisting' in c_str or 'dapatkan' in c_str) and 'Fasilitas_Eksisting' not in assigned_targets: 
@@ -148,7 +151,6 @@ with tab1:
         
     st.markdown("<hr style='margin-top: 5px; margin-bottom: 25px; border-color: #334155;'>", unsafe_allow_html=True)
     
-# REVISI GAMBAR 1: Layout Pie Chart, Title Internal, Legenda di Bawah
     col1, col2 = st.columns(2)
     with col1:
         if 'Domisili' in df_filtered.columns:
@@ -157,7 +159,6 @@ with tab1:
             fig_domisili = px.pie(dom_c, names='Domisili', values='Jumlah', 
                                   title="<b>Domisili Responden</b>", hole=0.5, 
                                   color_discrete_sequence=px.colors.qualitative.Prism)
-            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
             fig_domisili.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
                                        margin=dict(t=50, b=100, l=10, r=10),
                                        legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
@@ -170,7 +171,6 @@ with tab1:
             fig_pengeluaran = px.pie(peng_c, names='Pengeluaran', values='Jumlah', 
                                      title="<b>Rentang Pengeluaran Responden</b>", hole=0.5, 
                                      color_discrete_sequence=px.colors.qualitative.Pastel)
-            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
             fig_pengeluaran.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
                                           margin=dict(t=50, b=100, l=10, r=10),
                                           legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
@@ -184,7 +184,6 @@ with tab1:
             fig_j = px.pie(jenjang_c, names='Jenjang', values='Jumlah', 
                            title="<b>Sebaran Jenjang Pendidikan</b>", hole=0.5, 
                            color_discrete_sequence=px.colors.qualitative.Set3)
-            # REVISI: Tambah margin bawah (b=100) dan turunin posisi Y legenda (y=-0.25)
             fig_j.update_layout(title_x=0.5, height=450, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
                                 margin=dict(t=50, b=100, l=10, r=10),
                                 legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="center", x=0.5))
@@ -196,7 +195,6 @@ with tab1:
             fig_s = px.pie(sem_c, names='Semester', values='Jumlah', 
                            title="<b>Sebaran Semester Mahasiswa</b>", hole=0.5, 
                            color_discrete_sequence=px.colors.qualitative.Safe)
-            # REVISI: Khusus Semester margin bawahnya dibikin ekstra lebar (b=120) karena itemnya sangat banyak
             fig_s.update_layout(title_x=0.5, height=470, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", 
                                 margin=dict(t=50, b=120, l=10, r=10),
                                 legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="center", x=0.5))
@@ -245,7 +243,6 @@ with tab2:
 
     st.markdown("<hr style='border-color: #334155;'>", unsafe_allow_html=True)
     
-    # REVISI GAMBAR 2: Menggunakan Fallback Logika agar Chart tidak blank
     st.markdown("#### 2. Komparasi Biaya Berdasarkan Golongan UKT")
     if 'UKT_Rentang' in df_filtered.columns:
         cb3, cb4 = st.columns(2)
@@ -279,18 +276,22 @@ with tab3:
     st.markdown("### Importance-Performance Analysis (IPA)")
     st.markdown("Pemetaan tingkat kepentingan dan kepuasan fasilitas dalam 4 kuadran prioritas.")
     
-    imp_cols = [c for c in df_filtered.columns if c.startswith('Penting_') and not c.startswith('Penting_Olahraga')]
-    sat_cols = [c for c in df_filtered.columns if c.startswith('Puas_') and not c.startswith('Puas_Olahraga')]
-    
-    if imp_cols and sat_cols:
+    # Fungsi pembantu untuk membuat plot IPA agar tidak duplikasi kode
+    def create_ipa_plot(df_data, title=""):
+        imp_cols = [c for c in df_data.columns if c.startswith('Penting_') and not c.startswith('Penting_Olahraga')]
+        sat_cols = [c for c in df_data.columns if c.startswith('Puas_') and not c.startswith('Puas_Olahraga')]
+        
+        if not imp_cols or not sat_cols or len(df_data) == 0:
+            return None
+            
         fasilitas_names = [c.replace('Penting_', '') for c in imp_cols]
-        imp_means = df_filtered[imp_cols].mean().values
-        sat_means = df_filtered[sat_cols].mean().values
+        imp_means = df_data[imp_cols].mean().values
+        sat_means = df_data[sat_cols].mean().values
         
         df_ipa = pd.DataFrame({'Fasilitas': fasilitas_names, 'Kepentingan': imp_means, 'Kepuasan': sat_means})
         mean_imp, mean_sat = df_ipa['Kepentingan'].mean(), df_ipa['Kepuasan'].mean()
         
-        fig_ipa = px.scatter(df_ipa, x='Kepuasan', y='Kepentingan', text='Fasilitas', hover_data=['Fasilitas'])
+        fig_ipa = px.scatter(df_ipa, x='Kepuasan', y='Kepentingan', text='Fasilitas', hover_data=['Fasilitas'], title=title)
         fig_ipa.update_traces(textposition='top center', marker=dict(size=12, color='#60A5FA', line=dict(width=1, color='White')))
         
         fig_ipa.add_vline(x=mean_sat, line_dash="dash", line_color="#EF4444", opacity=0.7)
@@ -303,28 +304,60 @@ with tab3:
         fig_ipa.add_annotation(xref="paper", yref="paper", x=0.99, y=0.01, text="<b>Kuadran IV (Berlebihan)</b>", showarrow=False, align="right", bgcolor="rgba(0,0,0,0.4)", font=dict(color="white"))
         
         fig_ipa.update_layout(height=600, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="Performa Saat Ini (X)", yaxis_title="Tingkat Kepentingan (Y)")
-        st.plotly_chart(fig_ipa, use_container_width=True)
+        return fig_ipa
 
-        with st.expander("Klik untuk melihat Detail Distribusi per Fasilitas"):
-            pilihan_fasilitas = st.selectbox("Pilih Fasilitas:", options=fasilitas_names)
-            col_penting, col_puas = f"Penting_{pilihan_fasilitas}", f"Puas_{pilihan_fasilitas}"
+    tab_ipa_all, tab_ipa_kos, tab_ipa_rumah = st.tabs(["Keseluruhan", "POV Kos & Kontrakan", "POV Rumah Keluarga"])
+    
+    with tab_ipa_all:
+        fig_all = create_ipa_plot(df_filtered, title="IPA - Keseluruhan Responden")
+        if fig_all:
+            st.plotly_chart(fig_all, use_container_width=True)
             
-            if col_penting in df_filtered.columns and col_puas in df_filtered.columns:
-                dist_penting = df_filtered[col_penting].value_counts().reindex([1, 2, 3, 4]).fillna(0).reset_index()
-                dist_puas = df_filtered[col_puas].value_counts().reindex([1, 2, 3, 4]).fillna(0).reset_index()
-                dist_penting.columns = dist_puas.columns = ['Skor', 'Jumlah Responden']
+            with st.expander("Klik untuk melihat Detail Distribusi per Fasilitas"):
+                imp_cols = [c for c in df_filtered.columns if c.startswith('Penting_') and not c.startswith('Penting_Olahraga')]
+                fasilitas_names = [c.replace('Penting_', '') for c in imp_cols]
+                pilihan_fasilitas = st.selectbox("Pilih Fasilitas:", options=fasilitas_names)
+                col_penting, col_puas = f"Penting_{pilihan_fasilitas}", f"Puas_{pilihan_fasilitas}"
                 
-                c1, c2 = st.columns(2)
-                with c1:
-                    fig_p = px.bar(dist_penting, x='Skor', y='Jumlah Responden', text='Jumlah Responden', title="Distribusi Kepentingan", color_discrete_sequence=['#2DD4BF'])
-                    fig_p.update_layout(xaxis=dict(tickmode='linear', tick0=1, dtick=1), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-                    st.plotly_chart(fig_p, use_container_width=True)
-                with c2:
-                    fig_u = px.bar(dist_puas, x='Skor', y='Jumlah Responden', text='Jumlah Responden', title="Distribusi Kepuasan", color_discrete_sequence=['#F59E0B'])
-                    fig_u.update_layout(xaxis=dict(tickmode='linear', tick0=1, dtick=1), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-                    st.plotly_chart(fig_u, use_container_width=True)
-    else:
-        st.warning("⚠️ Variabel Kepentingan & Kepuasan (IPA) tidak ditemukan di dataset.")
+                if col_penting in df_filtered.columns and col_puas in df_filtered.columns:
+                    dist_penting = df_filtered[col_penting].value_counts().reindex([1, 2, 3, 4]).fillna(0).reset_index()
+                    dist_puas = df_filtered[col_puas].value_counts().reindex([1, 2, 3, 4]).fillna(0).reset_index()
+                    dist_penting.columns = dist_puas.columns = ['Skor', 'Jumlah Responden']
+                    
+                    c1, c2 = st.columns(2)
+                    with c1:
+                        fig_p = px.bar(dist_penting, x='Skor', y='Jumlah Responden', text='Jumlah Responden', title="Distribusi Kepentingan", color_discrete_sequence=['#2DD4BF'])
+                        fig_p.update_layout(xaxis=dict(tickmode='linear', tick0=1, dtick=1), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+                        st.plotly_chart(fig_p, use_container_width=True)
+                    with c2:
+                        fig_u = px.bar(dist_puas, x='Skor', y='Jumlah Responden', text='Jumlah Responden', title="Distribusi Kepuasan", color_discrete_sequence=['#F59E0B'])
+                        fig_u.update_layout(xaxis=dict(tickmode='linear', tick0=1, dtick=1), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+                        st.plotly_chart(fig_u, use_container_width=True)
+        else:
+            st.warning("⚠️ Variabel Kepentingan & Kepuasan (IPA) tidak ditemukan di dataset.")
+
+    with tab_ipa_kos:
+        if 'Tinggal_Saat_Ini' in df_filtered.columns:
+            df_kos = df_filtered[df_filtered['Tinggal_Saat_Ini'].isin(['Kos sekitar kampus', 'Kontrakan'])]
+            fig_kos = create_ipa_plot(df_kos, title="IPA - POV Mahasiswa Kos & Kontrakan")
+            if fig_kos:
+                st.plotly_chart(fig_kos, use_container_width=True)
+            else:
+                st.info("Data untuk segmen ini tidak mencukupi.")
+        else:
+            st.warning("⚠️ Kolom 'Tinggal_Saat_Ini' tidak ditemukan untuk memfilter data.")
+            
+    with tab_ipa_rumah:
+        if 'Tinggal_Saat_Ini' in df_filtered.columns:
+            df_rumah = df_filtered[df_filtered['Tinggal_Saat_Ini'] == 'Rumah Keluarga / Orang Tua']
+            fig_rumah = create_ipa_plot(df_rumah, title="IPA - POV Mahasiswa di Rumah Keluarga")
+            if fig_rumah:
+                st.plotly_chart(fig_rumah, use_container_width=True)
+            else:
+                st.info("Data untuk segmen ini tidak mencukupi.")
+        else:
+            st.warning("⚠️ Kolom 'Tinggal_Saat_Ini' tidak ditemukan untuk memfilter data.")
+
 
 # ==========================================
 # --- TAB 4: SENSITIVITAS HARGA (VAN WESTENDORP PSM) ---
