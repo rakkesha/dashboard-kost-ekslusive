@@ -34,7 +34,7 @@ st.markdown("""
 @st.cache_data
 def load_data():
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    file_name = os.path.join(current_dir, "Data Dashboard Rukost.xlsx")
+    file_name = os.path.join(current_dir, "Data Dashboard Rukost_Cleaned.xlsx")
     
     try:
         df = pd.read_excel(file_name, sheet_name="Dataset")
